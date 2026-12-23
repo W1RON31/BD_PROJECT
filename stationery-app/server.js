@@ -1,4 +1,4 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 
@@ -16,6 +16,14 @@ db.sequelize
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to stationery-app application." });
 });
+
+require("./app/routes/category.routes.js")(app);
+require("./app/routes/brand.routes.js")(app);
+require("./app/routes/product.routes.js")(app);
+require("./app/routes/customer.routes.js")(app);
+require("./app/routes/order.routes.js")(app);
+require("./app/routes/product-brand.routes.js")(app);
+require("./app/routes/order-item.routes.js")(app);
 
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}.`));
