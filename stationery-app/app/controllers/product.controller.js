@@ -111,3 +111,27 @@ exports.getCategory = (req, res) => {
     })
     .catch((err) => res.status(500).send({ message: err.message }));
 };
+
+// Retrieve a page of products
+exports.findAllPaged = async (req, res) => {
+  const page = Math.max(parseInt(req.query.page) || 1, 1);
+  const size = Math.max(parseInt(req.query.size) || 10, 1);
+  const offset = (page - 1) * size;
+
+  try {
+    const { count, rows } = await Product.findAndCountAll({
+      limit: size,
+      offset: offset,
+      order: [["id", "ASC"]]
+    });
+
+    res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / size),
+      currentPage: page,
+      items: rows
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
