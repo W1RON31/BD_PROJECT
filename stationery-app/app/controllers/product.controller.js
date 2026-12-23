@@ -68,3 +68,46 @@ exports.deleteAll = (req, res) => {
     .then((nums) => res.send({ message: `${nums} records were deleted successfully!` }))
     .catch((err) => res.status(500).send({ message: err.message }));
 };
+
+// Raw query: category name of the product
+exports.getCategoryName = (req, res) => {
+  const id = Number(req.params.id);
+
+  db.sequelize
+    .query(
+      "SELECT c.name FROM categories c JOIN products p ON c.id = p.category_id WHERE p.id = :id",
+      { replacements: { id }, type: db.Sequelize.QueryTypes.SELECT }
+    )
+    .then((result) => {
+      if (!result.length) {
+        res.status(404).send({ message: `Product with id=${id} not found.` });
+        return;
+      }
+      res.send({ name: result[0].name });
+    })
+    .catch((err) => res.status(500).send({ message: err.message }));
+};
+
+// Raw query: getCategory
+exports.getCategory = (req, res) => {
+  const id = Number(req.params.id);
+
+  db.sequelize
+    .query(
+      "SELECT c.* FROM categories c JOIN products p ON c.id = p.category_id WHERE p.id = :id",
+      {
+        model: db.categories,
+        mapToModel: true,
+        replacements: { id },
+        type: db.Sequelize.QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      if (!result.length) {
+        res.status(404).send({ message: `Nothing found for id=${id}.` });
+        return;
+      }
+      res.send(result[0]);
+    })
+    .catch((err) => res.status(500).send({ message: err.message }));
+};

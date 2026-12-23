@@ -9,5 +9,9 @@ module.exports = (app) => {
   router.delete("/:id", controller.delete);
   router.delete("/", controller.deleteAll);
 
+  router.get("/:id/categoryname", controller.getCategoryName);
+
+  router.get("/:id/category", controller.getCategory);
+
   app.use("/api/products", router);
 };

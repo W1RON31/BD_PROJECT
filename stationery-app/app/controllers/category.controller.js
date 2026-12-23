@@ -68,3 +68,43 @@ exports.deleteAll = (req, res) => {
     .then((nums) => res.send({ message: `${nums} records were deleted successfully!` }))
     .catch((err) => res.status(500).send({ message: err.message }));
 };
+
+// Raw query: getProducts
+exports.getProducts = (req, res) => {
+  const id = Number(req.params.id);
+
+  db.sequelize
+    .query(
+      "SELECT p.* FROM products p WHERE p.category_id = :id ORDER BY p.name",
+      {
+        model: db.products,
+        mapToModel: true,
+        replacements: { id },
+        type: db.Sequelize.QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      res.send(result);
+    })
+    .catch((err) => res.status(500).send({ message: err.message }));
+};
+
+// Raw query: getSubcategories
+exports.getSubcategories = (req, res) => {
+  const id = Number(req.params.id);
+
+  db.sequelize
+    .query(
+      "SELECT c.* FROM categories c WHERE c.parent_category_id = :id ORDER BY c.name",
+      {
+        model: db.categories,
+        mapToModel: true,
+        replacements: { id },
+        type: db.Sequelize.QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      res.send(result);
+    })
+    .catch((err) => res.status(500).send({ message: err.message }));
+};

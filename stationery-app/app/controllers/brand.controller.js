@@ -68,3 +68,23 @@ exports.deleteAll = (req, res) => {
     .then((nums) => res.send({ message: `${nums} records were deleted successfully!` }))
     .catch((err) => res.status(500).send({ message: err.message }));
 };
+
+// Raw query: getProducts
+exports.getProducts = (req, res) => {
+  const id = Number(req.params.id);
+
+  db.sequelize
+    .query(
+      "SELECT p.* FROM products p JOIN product_brands pb ON p.id = pb.product_id WHERE pb.brand_id = :id",
+      {
+        model: db.products,
+        mapToModel: true,
+        replacements: { id },
+        type: db.Sequelize.QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      res.send(result);
+    })
+    .catch((err) => res.status(500).send({ message: err.message }));
+};

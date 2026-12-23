@@ -68,3 +68,23 @@ exports.deleteAll = (req, res) => {
     .then((nums) => res.send({ message: `${nums} records were deleted successfully!` }))
     .catch((err) => res.status(500).send({ message: err.message }));
 };
+
+// Raw query: getOrders
+exports.getOrders = (req, res) => {
+  const id = Number(req.params.id);
+
+  db.sequelize
+    .query(
+      "SELECT o.* FROM orders o WHERE o.customer_id = :id ORDER BY o.order_date",
+      {
+        model: db.orders,
+        mapToModel: true,
+        replacements: { id },
+        type: db.Sequelize.QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      res.send(result);
+    })
+    .catch((err) => res.status(500).send({ message: err.message }));
+};
